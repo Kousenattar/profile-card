@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f8">
+  <title>Kousen Attar — Full Stack Developer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #e9eaee;
+      --body: #fff;
+      --text: #202331;
+      --muted: #747889;
+      --accent: #6557c8;
+      --chip: #f0effb;
+      --line: #e6e7ec;
+      --header: linear-gradient(125deg, #d9dcfa 0%, #f4d9e7 56%, #f6c9bd 100%);
+      --shadow: 0 22px 60px rgb(27 30 46 / 12%);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --page: #11141c;
+      --body: #202534;
+      --text: #f4f5fa;
+      --muted: #b3b8c7;
+      --accent: #c0b8ff;
+      --chip: #303047;
+      --line: #373d4d;
+      --header: linear-gradient(125deg, #35395a 0%, #54394f 56%, #63413c 100%);
+      --shadow: 0 22px 60px rgb(0 0 0 / 30%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 40px 18px;
+      display: grid;
+      place-items: center;
+      background: var(--page);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      transition: background-color .2s, color .2s;
+    }
+    .card { width: min(100%, 540px); perspective: 1400px; }
+    .card-inner { display: grid; grid-template: 1fr / 1fr; transform-style: preserve-3d; transition: transform 750ms cubic-bezier(.2,.7,.2,1); }
+    .card.is-flipped .card-inner { transform: rotateY(180deg); }
+    .page { position: relative; grid-area: 1 / 1; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: var(--body); box-shadow: var(--shadow); backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: background-color .2s, border-color .2s; }
+    .page-back { transform: rotateY(180deg); }
+    .projects-content { min-height: 420px; padding: 34px 30px 30px; }
+    .page-kicker { margin: 0 0 8px; color: var(--accent); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .project-list { display: grid; gap: 12px; margin: 22px 0 26px; padding: 0; list-style: none; }
+    .project-item { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: var(--chip); }
+    .project-item h3 { margin: 0 0 6px; font-size: 1rem; }
+    .project-item p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+    .project-item .project-tech { margin-top: 9px; color: var(--accent); font-size: .78rem; font-weight: 650; }
+    .page-button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 15px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font: inherit; font-size: .9rem; font-weight: 650; cursor: pointer; }
+    .page-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .page-back .page-button { background: var(--chip); color: var(--accent); }
+    .page-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 28px; padding-bottom: 2px; }
+    .page-count { color: var(--muted); font-size: .8rem; }
+    .cover {
+      position: relative;
+      height: 170px;
+      background: var(--header);
+    }
+    .cover-quote {
+      position: absolute;
+      top: 56px;
+      left: 155px;
+      right: 72px;
+      margin: 0;
+      color: #302b43;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(.95rem, 2.2vw, 1.18rem);
+      font-style: italic;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: center;
+      text-wrap: balance;
+    }
+    [data-theme="dark"] .cover-quote { color: #f2eafb; }
+    .cover-quote cite { display: block; margin-top: 5px; font-family: inherit; font-size: .76rem; font-style: normal; font-weight: 500; opacity: .78; }
+    .theme-toggle {
+      position: absolute;
+      top: 17px;
+      right: 17px;
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid rgb(255 255 255 / 50%);
+      border-radius: 50%;
+      background: rgb(255 255 255 / 72%);
+      color: #252638;
+      cursor: pointer;
+      font-size: 19px;
+    }
+    .theme-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .details { position: relative; min-height: 300px; padding: 0 30px 30px; }
+    .avatar-wrap {
+      position: relative;
+      width: 138px;
+      height: 138px;
+      margin-top: -70px;
+      margin-bottom: 15px;
+      border: 6px solid var(--body);
+      border-radius: 50%;
+      background: #d7e4ec;
+      box-shadow: 0 0 0 1px var(--line);
+      transition: border-color .2s;
+    }
+    .avatar-wrap img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    .avatar-wrap:not(.has-photo) img { visibility: hidden; }
+    .avatar-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #40536a;
+      font-size: 38px;
+      font-weight: 700;
+    }
+    .avatar-wrap.has-photo .avatar-fallback { display: none; }
+    h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2rem); letter-spacing: -.04em; }
+    .role { margin: 7px 0 0; color: var(--accent); font-weight: 650; }
+    .intro { margin: 18px 0 24px; color: var(--muted); line-height: 1.6; }
+    .label { margin: 0 0 11px; color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .skills { display: flex; flex-wrap: wrap; gap: 9px; margin: 0; padding: 0; list-style: none; }
+    .skills li { padding: 8px 12px; border-radius: 999px; background: var(--chip); color: var(--accent); font-size: .88rem; font-weight: 650; }
+    .expand-button { display: inline-flex; align-items: center; min-height: 38px; margin-top: 12px; padding: 0 13px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--accent); font: inherit; font-size: .86rem; font-weight: 650; cursor: pointer; }
+    .expand-button:hover { background: var(--chip); }
+    .expand-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .contact { display: inline-block; margin-top: 24px; color: var(--accent); font-weight: 650; text-decoration: none; }
+    .contact:hover { text-decoration: underline; }
+    @media (max-width: 480px) {
+      body { padding: 22px 14px; }
+      .cover { height: 145px; }
+      .cover-quote { top: 43px; left: 88px; right: 58px; font-size: .86rem; line-height: 1.3; }
+      .cover-quote cite { margin-top: 3px; font-size: .68rem; }
+      .details { min-height: 290px; padding: 0 21px 30px; }
+      .projects-content { min-height: 420px; padding: 28px 21px 26px; }
+      .page-actions { margin-top: 24px; }
+      .page-button { min-height: 46px; padding-inline: 14px; }
+      .avatar-wrap { width: 120px; height: 120px; margin-top: -60px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="card" id="profile-card" aria-label="Personal profile and projects">
+    <div class="card-inner">
+      <section class="page page-front" aria-labelledby="profile-name">
+    <header class="cover">
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle light and dark mode"><span aria-hidden="true">🌙</span></button>
+      <blockquote class="cover-quote">“Great things are done by a series of small things brought together.”<cite>— Vincent van Gogh</cite></blockquote>
+    </header>
+    <div class="details">
+      <div class="avatar-wrap" id="avatar-wrap">
+        <span class="avatar-fallback" aria-hidden="true">KA</span>
+        <img id="profile-photo" src="profile-photo.jpg" alt="Portrait of Kousen Attar">
+      </div>
+      <h1 id="profile-name">Kousen Attar</h1>
+      <p class="role">Full Stack Developer · Software Engineer</p>
+      <p class="intro">Full Stack Developer with one year of experience building and maintaining web applications. I focus on scalable backend services, thoughtful database design, and responsive frontend performance.</p>
+      <p class="label">Technical skills</p>
+      <ul class="skills" aria-label="Technical skills">
+        <li>Java</li><li>C#</li><li>JavaScript</li><li>SQL</li><li>React.js</li><li>HTML5</li><li>CSS</li><li>Tailwind CSS</li><li>Node.js</li><li>Express.js</li><li>Spring Boot</li><li>.NET</li>
+        <li data-extra-skill hidden>REST APIs</li><li data-extra-skill hidden>JWT</li><li data-extra-skill hidden>RBAC</li><li data-extra-skill hidden>PostgreSQL</li><li data-extra-skill hidden>MySQL</li><li data-extra-skill hidden>MongoDB</li><li data-extra-skill hidden>Prisma</li><li data-extra-skill hidden>Git</li><li data-extra-skill hidden>GitHub</li><li data-extra-skill hidden>Postman</li><li data-extra-skill hidden>AWS</li><li data-extra-skill hidden>Docker</li><li data-extra-skill hidden>Vercel</li><li data-extra-skill hidden>DSA</li><li data-extra-skill hidden>OOP</li><li data-extra-skill hidden>DBMS</li>
+      </ul>
+      <button class="expand-button" type="button" id="skills-expand" aria-expanded="false">View all skills</button>
+      <a class="contact" href="mailto:kousenattar@gmail.com">kousenattar@gmail.com</a>
+      <a class="contact" href="tel:+919511255466"> · +91 95112 55466</a>
+      <div class="page-actions"><span class="page-count">01 / 02</span><button class="page-button" type="button" data-flip>Show projects →</button></div>
+    </div>
+      </section>
+      <section class="page page-back" aria-labelledby="projects-title" aria-hidden="true" inert>
+        <header class="cover"><button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle light and dark mode"><span aria-hidden="true">🌙</span></button><blockquote class="cover-quote">?Every great project begins with a first step.?<cite>Keep building</cite></blockquote></header>
+        <div class="projects-content">
+          <p class="page-kicker">Selected work</p>
+          <h1 id="projects-title">Projects</h1>
+          <p class="intro">A selection of full stack, civic technology, and AI projects.</p>
+          <ul class="project-list">
+            <li class="project-item"><h3>AI-Based Crop Disease Prediction System</h3><p>Built an AI platform that forecasts crop disease 7–14 days ahead using NASA weather data, PyTorch, FastAPI, and Streamlit. Its KG-CTCN model achieved 100% event detection with an 8.93% false positive rate; LLM and RAG features provide agricultural guidance.</p><p class="project-tech">Python · PyTorch · FastAPI · Streamlit · LLM · RAG</p></li>
+            <li class="project-item"><h3>Travel &amp; Bus Booking Platform</h3><p>Created bus search, seat selection, passenger booking, and payment workflows. Added JWT authentication, seat locking, and gender-based adjacent seat protection.</p><p class="project-tech">React.js · Node.js · Express.js · MongoDB · Tailwind CSS</p></li>
+            <li class="project-item" data-extra-project hidden><h3>Digital Grampanchayat Portal</h3><p>Built a civic portal for fund tracking, bill payments, announcements, and citizen complaints, with Admin, Official, and Citizen role-based access.</p><p class="project-tech">Node.js · Express.js · MongoDB · Stripe API · RBAC</p></li>
+            <li class="project-item" data-extra-project hidden><h3>perfect-password — npm package</h3><p>Published a password validation package that checks 600M+ breached passwords through the Have I Been Pwned API using k-anonymity.</p><p class="project-tech">Node.js · JavaScript · Have I Been Pwned API</p></li>
+          </ul>
+          <button class="expand-button" type="button" id="projects-expand" aria-expanded="false">View all projects</button>
+          <div class="page-actions"><button class="page-button" type="button" data-flip>← Back to skills</button><span class="page-count">02 / 02</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const toggles = document.querySelectorAll('.theme-toggle');
+    const card = document.querySelector('#profile-card');
+    const pages = document.querySelectorAll('.page');
+    const photo = document.querySelector('#profile-photo');
+    const avatar = document.querySelector('#avatar-wrap');
+    const savedTheme = localStorage.getItem('profile-card-theme');
+
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      const dark = theme === 'dark';
+      toggles.forEach(toggle => {
+        toggle.querySelector('span').textContent = dark ? String.fromCodePoint(0x2600, 0xfe0f) : String.fromCodePoint(0x1f319);
+        toggle.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} mode`);
+      });
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#11141c' : '#e9eaee';
+      localStorage.setItem('profile-card-theme', theme);
+    }
+    setTheme(savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    toggles.forEach(toggle => toggle.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')));
+    function setupExpand(buttonId, itemSelector, showLabel, hideLabel) {
+      const button = document.querySelector(buttonId);
+      const items = document.querySelectorAll(itemSelector);
+      button.addEventListener('click', () => {
+        const expanded = button.getAttribute('aria-expanded') !== 'true';
+        items.forEach(item => { item.hidden = !expanded; });
+        button.setAttribute('aria-expanded', String(expanded));
+        button.textContent = expanded ? hideLabel : showLabel;
+      });
+    }
+    setupExpand('#skills-expand', '[data-extra-skill]', 'View all skills', 'Show fewer skills');
+    setupExpand('#projects-expand', '[data-extra-project]', 'View all projects', 'Show fewer projects');
+    document.querySelectorAll('[data-flip]').forEach(button => button.addEventListener('click', () => {
+      const flipped = card.classList.toggle('is-flipped');
+      pages[0].inert = flipped;
+      pages[0].setAttribute('aria-hidden', String(flipped));
+      pages[1].inert = !flipped;
+      pages[1].setAttribute('aria-hidden', String(!flipped));
+    }));
+
+    photo.addEventListener('load', () => avatar.classList.add('has-photo'));
+    photo.addEventListener('error', () => avatar.classList.remove('has-photo'));
+  </script>
+</body>
+</html>
